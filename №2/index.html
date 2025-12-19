@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<title>Промокод — Ввод и проверка</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background-color: #f0f0f0;
+    padding: 20px;
+  }
+
+  #promoContainer {
+    max-width: 400px;
+    margin: 0 auto;
+    background: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  }
+
+  #promoForm {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #promoInput {
+    padding: 10px;
+    font-size: 16px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    margin-bottom: 10px;
+  }
+
+  #applyBtn {
+    padding: 10px;
+    font-size: 16px;
+    background-color: #007bff;
+    border: none;
+    border-radius: 4px;
+    color: white;
+    cursor: pointer;
+  }
+
+  #applyBtn:hover {
+    background-color: #0056b3;
+  }
+
+  #promoSuccess {
+    padding: 15px;
+    background-color: #d4edda;
+    border: 1px solid #c3e6cb;
+    border-radius: 6px;
+    color: #155724;
+  }
+</style>
+</head>
+<body>
+
+<div id="promoContainer">
+  <form id="promoForm">
+    <input type="text" id="promoInput" placeholder="Введите промокод" />
+    <button type="submit" id="applyBtn">Применить промокод</button>
+  </form>
+  <div id="promoMessage" style="display:none;"></div>
+</div>
+
+<script>
+
+  const promocodeObj = {
+    promocode: "PROM50",
+    gift: "Скидка 50%"
+  };
+
+  function getCookie() {
+    return document.cookie.split('; ').reduce((acc, item) => {
+      const [name, value] = item.split('=');
+      acc[name] = value;
+      return acc;
+    }, {});
+  }
+
+  function setCookie(name, value, days = 7) {
+    const expires = new Date();
+    expires.setTime(expires.getTime() + days * 24 * 60 * 60 * 1000);
+    document.cookie = `${name}=${value}; path=/; expires=${expires.toUTCString()}`;
+  }
+
+  const form = document.getElementById('promoForm');
+  const input = document.getElementById('promoInput');
+  const messageDiv = document.getElementById('promoMessage');
+
+  window.addEventListener('load', () => {
+    const cookies = getCookie();
+    if(cookies.promoCode) {
+      showSuccess(cookies.promoCode);
+    }
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const enteredCode = input.value.trim();
+
+    if(enteredCode === promocodeObj.promocode) {
+      showSuccess(enteredCode);
+      setCookie('promoCode', enteredCode);
+    } else {
+      hideSuccess();
+      input.value = '';
+    }
+  });
+
+  function showSuccess(code) {
+    messageDiv.style.display = 'block';
+    messageDiv.innerHTML = `
+      <div id="promoSuccess">
+        Промокод "${code}" активирован! Подарок: ${promocodeObj.gift}
+      </div>`;
+    document.getElementById('promoForm').style.display = 'none';
+  }
+
+  function hideSuccess() {
+    messageDiv.style.display = 'none';
+    document.getElementById('promoForm').style.display = 'flex';
+  }
+</script>
+
+</body>
+</html>
